@@ -221,6 +221,7 @@ var (
 		KeyAlgoMLDSA44,
 		KeyAlgoMLDSA65,
 		KeyAlgoMLDSA87,
+		KeyAlgoMLDSA44Ed25519,
 	}
 
 	// defaultPubKeyAuthAlgos specifies the preferred client public key

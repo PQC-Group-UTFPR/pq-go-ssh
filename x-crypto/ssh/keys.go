@@ -86,6 +86,8 @@ func parsePubKey(in []byte, algo string) (pubKey PublicKey, rest []byte, err err
 		return parseSKEd25519(in)
 	case KeyAlgoMLDSA44:
 		return parseMLDSA44(in)
+	case KeyAlgoMLDSA44Ed25519:
+		return parseMLDSA44Ed25519(in)
 	case CertAlgoRSAv01, InsecureCertAlgoDSAv01, CertAlgoECDSA256v01, CertAlgoECDSA384v01, CertAlgoECDSA521v01, CertAlgoSKECDSA256v01, CertAlgoED25519v01, CertAlgoSKED25519v01:
 		cert, err := parseCert(in, certKeyAlgoNames[algo])
 		if err != nil {

@@ -42,7 +42,7 @@ func main() {
 				ssh.CipherAES256GCM,
 			},
 		},
-		HostKeyAlgorithms: []string{ssh.KeyAlgoMLDSA44, ssh.KeyAlgoED25519},
+		HostKeyAlgorithms: []string{ssh.KeyAlgoMLDSA44Ed25519, ssh.KeyAlgoMLDSA44, ssh.KeyAlgoED25519},
 		HostKeyCallback:   logAndAcceptHostKey,
 		Timeout:           5 * time.Second,
 	}

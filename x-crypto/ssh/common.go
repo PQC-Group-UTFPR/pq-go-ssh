@@ -177,6 +177,7 @@ var (
 		KeyAlgoMLDSA65,
 		KeyAlgoMLDSA87,
 		KeyAlgoMLDSA44Ed25519,
+		KeyAlgoMLDSA87P384,
 	}
 	// defaultHostKeyAlgos specifies the default preference for host-key
 	// algorithms in preference order.
@@ -290,7 +291,7 @@ func hashFunc(format string) (crypto.Hash, error) {
 	case KeyAlgoED25519:
 		// KeyAlgoED25519 doesn't pre-hash.
 		return 0, nil
-	case KeyAlgoMLDSA44, KeyAlgoMLDSA65, KeyAlgoMLDSA87, KeyAlgoMLDSA44Ed25519:
+	case KeyAlgoMLDSA44, KeyAlgoMLDSA65, KeyAlgoMLDSA87, KeyAlgoMLDSA44Ed25519, KeyAlgoMLDSA87P384:
 		// ML-DSA e Hibrido assinam a mensagem diretamente, sem pré-hash.
 		return 0, nil
 	case KeyAlgoRSA, InsecureKeyAlgoDSA:

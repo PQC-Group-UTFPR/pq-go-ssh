@@ -222,6 +222,7 @@ var (
 		KeyAlgoMLDSA65,
 		KeyAlgoMLDSA87,
 		KeyAlgoMLDSA44Ed25519,
+		KeyAlgoMLDSA87P384,
 	}
 
 	// defaultPubKeyAuthAlgos specifies the preferred client public key
@@ -357,6 +358,7 @@ func keyFormatForAlgorithm(sigAlgo string) string {
 		KeyAlgoMLDSA65,
 		KeyAlgoMLDSA87,
 		KeyAlgoMLDSA44Ed25519,
+		KeyAlgoMLDSA87P384,
 		KeyAlgoSKED25519,
 		KeyAlgoSKECDSA256,
 		KeyAlgoECDSA256,

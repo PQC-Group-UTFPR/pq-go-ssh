@@ -30,8 +30,19 @@ go test ./ssh/...
 
 ## Disclaimer 
 - Em `app-teste/` A função de criação do servidor e cliente SSH, a informação e exemplo de depuração SSH, bem como este README foram gerados inicialmente a partir de prompt ao modelo Sonnet 5 / Claude. A estrutura foi modificada posteriormente (//Descrever), código também modificado, e inserido em um repositório dockerizado almejando reprodutibilidade.
-- Não está usando autenticação por chave pública. A senha (`demo`/`demo123`) e a host key (chave do servidor) Ed25519 é efêmera, gerada a cada execução. 
+- - Não está usando autenticação por chave pública. A senha é `demo`/`demo123`. A host key (chave do servidor) é efêmera, gerada a cada execução, com o algoritmo escolhido por `HOSTKEY_ALG` (veja abaixo).
 
+## Algoritmo da host key (`HOSTKEY_ALG`)
+
+O servidor escolhe o algoritmo da sua chave pela variável de ambiente `HOSTKEY_ALG`:
+
+| `HOSTKEY_ALG` | Algoritmo negociado | Descrição |
+|---|---|---|
+| vazia ou `ed25519` | `ssh-ed25519` | clássico (padrão) |
+| `mldsa44` | `ssh-mldsa44@pq-go-ssh` | ML-DSA-44 puro (FIPS 204); nome provisório |
+| `mldsa44-ed25519` | `ssh-mldsa44-ed25519@openssh.com` | híbrido ML-DSA-44 + Ed25519 (RFC 10073 e draft-miller-sshm-mldsa44-ed25519-composite-sigs) |
+
+O cliente da demo aceita os três, preferindo o híbrido, depois o ML-DSA-44 e por último o Ed25519.
 
 ## Uso via Docker
 
@@ -39,12 +50,13 @@ Após instalar docker, use
 
 `sudo docker build --no-cache -t pq-go-ssh .`
 
-- Em um novo terminal, o servidor:
-`sudo docker run   --name sshserver -e NAME=sshserver -e IPSERVER=172.17.0.2:22222 -t pq-go-ssh` 
+- Em um novo terminal, o servidor (troque `HOSTKEY_ALG` conforme a tabela acima):
+`sudo docker run --name sshserver -e NAME=sshserver -e IPSERVER=172.17.0.2:22222 -e HOSTKEY_ALG=mldsa44-ed25519 -t pq-go-ssh`
 
 - Em um novo terminal, o cliente:
 `sudo docker run --name sshclient -e NAME=sshclient -e IPSERVER=172.17.0.2:22222 -t pq-go-ssh` 
 
+Para rodar de novo, remova os containers anteriores: `sudo docker rm -f sshserver sshclient`.
 
 ## Instalação manual
 
@@ -56,8 +68,8 @@ Requer linguagem Go instalada (TODO: dockerizar)
 cd pq-go-ssh/app-teste/
 go mod tidy 
 
-# terminal 1
-SSH_DEBUG=1 go run launch_server.go
+# terminal 1 (HOSTKEY_ALG opcional: ed25519, mldsa44 ou mldsa44-ed25519)
+HOSTKEY_ALG=mldsa44-ed25519 SSH_DEBUG=1 go run launch_server.go
 
 # terminal 2
 SSH_DEBUG=1 go run launch_client.go 

@@ -10,7 +10,7 @@ import (
 )
 
 // KeyAlgoMLDSA44Ed25519 é o algoritmo composto ML-DSA-44 + Ed25519,
-const KeyAlgoMLDSA44Ed25519 = "ssh-mldsa44-ed25519@openssh.com"
+const KeyAlgoMLDSA44Ed25519 = "ssh-mldsa44-ed25519"
 
 const (
 	compositePrefix       = "CompositeAlgorithmSignatures2025"

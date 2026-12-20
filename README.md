@@ -40,7 +40,7 @@ O servidor escolhe o algoritmo da sua chave pela variável de ambiente `HOSTKEY_
 |---|---|---|
 | vazia ou `ed25519` | `ssh-ed25519` | clássico (padrão) |
 | `mldsa44` | `ssh-mldsa44@pq-go-ssh` | ML-DSA-44 puro (FIPS 204); nome provisório |
-| `mldsa44-ed25519` | `ssh-mldsa44-ed25519@openssh.com` | híbrido ML-DSA-44 + Ed25519 (RFC 10073 e draft-miller-sshm-mldsa44-ed25519-composite-sigs) |
+| `mldsa44-ed25519` | `ssh-mldsa44-ed25519` | híbrido ML-DSA-44 + Ed25519 (RFC 10073 e draft-ietf-sshm-composite-sigs-01) |
 
 O cliente da demo aceita os três, preferindo o híbrido, depois o ML-DSA-44 e por último o Ed25519.
 

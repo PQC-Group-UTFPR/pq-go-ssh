@@ -10,6 +10,7 @@ import (
 	"errors"
 	"fmt"
 	"io"
+	"sync/atomic"
 	"log"
 )
 
@@ -64,6 +65,20 @@ type packetCipher interface {
 // connectionState represents one side (read or write) of the
 // connection. This is necessary because each direction has its own
 // keys, and can even have its own algorithms
+var (
+	ClientToServerPackets atomic.Uint64
+	ServerToClientPackets atomic.Uint64
+)
+
+func ResetPacketCounters() {
+	ClientToServerPackets.Store(0)
+	ServerToClientPackets.Store(0)
+}
+
+func GetPacketCounters() (clientToServer, serverToClient uint64) {
+	return ClientToServerPackets.Load(), ServerToClientPackets.Load()
+}
+
 type connectionState struct {
 	packetCipher
 	seqNum           uint32
@@ -197,6 +212,11 @@ func (s *connectionState) writePacket(w *bufio.Writer, rand io.Reader, packet []
 		return err
 	}
 	s.seqNum++
+	if s.dir.keyTag[0] == clientKeys.keyTag[0] {
+		ClientToServerPackets.Add(1)
+	} else {
+		ServerToClientPackets.Add(1)
+	}
 	if changeKeys {
 		select {
 		case cipher := <-s.pendingKeyChange:

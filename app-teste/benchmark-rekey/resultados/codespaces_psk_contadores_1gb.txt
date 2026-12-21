@@ -1,0 +1,20 @@
+[CIFRA-NEGOCIADA] &{KeyExchange:mlkem768x25519-sha256 HostKey:ssh-ed25519 Read:{Cipher:aes128-gcm@openssh.com MAC: compression:none} Write:{Cipher:aes128-gcm@openssh.com MAC: compression:none}}
+[REKEY-COMPLETO] Handshake KEX finalizado em 1.792526ms
+[REKEY-COMPLETO] Handshake KEX finalizado em 1.710089ms
+
+==================================================
+[BENCHMARK] KEX: mlkem768x25519-sha256
+[BENCHMARK] Handshake Inicial: 2.69442ms
+[BENCHMARK] Transferindo 1 GB (1073741824 bytes)...
+==================================================
+[CIFRA-NEGOCIADA] &{KeyExchange:mlkem768x25519-sha256 HostKey:ssh-ed25519 Read:{Cipher:aes128-gcm@openssh.com MAC: compression:none} Write:{Cipher:aes128-gcm@openssh.com MAC: compression:none}}
+[REKEY-PSK] Derivacao HKDF finalizada em 1.091465ms
+[REKEY-PSK] Derivacao HKDF finalizada em 1.423671ms
+==================================================
+[RESULTADO] Volume: 1 GB
+[RESULTADO] Tempo Total Transferência: 2.814885894s
+[RESULTADO] Contador 1 (Pacotes Cliente -> Servidor): 33753
+[RESULTADO] Contador 2 (Pacotes Servidor -> Cliente): 121509
+[RESULTADO] Vazão Média (Throughput): 363.78 MB/s
+==================================================
+

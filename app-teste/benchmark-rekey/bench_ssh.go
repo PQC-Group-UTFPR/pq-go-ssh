@@ -40,6 +40,7 @@ func main() {
 		gb = 1
 	}
 
+	ssh.ResetPacketCounters()
 	addr := "127.0.0.1:2222"
 	ready := make(chan struct{})
 
@@ -172,6 +173,9 @@ func runClient(addr string, gb int64) {
 	fmt.Printf("==================================================\n")
 	fmt.Printf("[RESULTADO] Volume: %d GB\n", gb)
 	fmt.Printf("[RESULTADO] Tempo Total Transferência: %v\n", transferDuration)
+	c1, c2 := ssh.GetPacketCounters()
+	fmt.Printf("[RESULTADO] Contador 1 (Pacotes Cliente -> Servidor): %d\n", c1)
+	fmt.Printf("[RESULTADO] Contador 2 (Pacotes Servidor -> Cliente): %d\n", c2)
 	fmt.Printf("[RESULTADO] Vazão Média (Throughput): %.2f MB/s\n", throughputMBs)
 	fmt.Printf("==================================================\n\n")
 }

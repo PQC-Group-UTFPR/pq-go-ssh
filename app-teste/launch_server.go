@@ -169,8 +169,14 @@ func generateHostKey(alg string) (ssh.Signer, string, error) {
 			return nil, "", err
 		}
 		return signer, ssh.FingerprintSHA256(signer.PublicKey()), nil
+	case "mldsa87-p384":
+		signer, err := ssh.NewMLDSA87P384Signer(rand.Reader)
+		if err != nil {
+			return nil, "", err
+		}
+		return signer, ssh.FingerprintSHA256(signer.PublicKey()), nil
 	default:
-		return nil, "", fmt.Errorf("algoritmo de host key desconhecido: %q (use ed25519, mldsa44 ou mldsa44-ed25519)", alg)
+		return nil, "", fmt.Errorf("algoritmo de host key desconhecido: %q (use ed25519, mldsa44, mldsa44-ed25519 ou mldsa87-p384)", alg)
 	}
 
 	if err != nil {

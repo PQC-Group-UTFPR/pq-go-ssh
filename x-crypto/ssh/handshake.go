@@ -10,6 +10,7 @@ import (
 	"io"
 	"log"
 	"net"
+	"os"
 	"slices"
 	"strings"
 	"sync"
@@ -129,6 +130,7 @@ type handshakeTransport struct {
 	// strictMode indicates if the other side of the handshake indicated
 	// that we should be following the strict KEX protocol restrictions.
 	strictMode bool
+	pskState   []byte
 }
 
 type pendingKex struct {
@@ -650,8 +652,13 @@ func (t *handshakeTransport) Close() error {
 
 func (t *handshakeTransport) enterKeyExchange(otherInitPacket []byte) error {
 	inicioKex := time.Now()
+	isPSK := t.sessionID != nil && len(t.pskState) > 0 && os.Getenv("SSH_PSK_REKEY") == "1"
 	defer func() {
-		fmt.Printf("[REKEY-COMPLETO] Handshake KEX finalizado em %v\n", time.Since(inicioKex))
+		if isPSK {
+			fmt.Printf("[REKEY-PSK] Derivacao HKDF finalizada em %v\n", time.Since(inicioKex))
+		} else {
+			fmt.Printf("[REKEY-COMPLETO] Handshake KEX finalizado em %v\n", time.Since(inicioKex))
+		}
 	}()
 
 	if debugHandshake {
@@ -682,6 +689,9 @@ func (t *handshakeTransport) enterKeyExchange(otherInitPacket []byte) error {
 
 	var err error
 	t.algorithms, err = findAgreedAlgorithms(isClient, clientInit, serverInit)
+	if err == nil && isClient {
+		fmt.Printf("[CIFRA-NEGOCIADA] %+v\n", t.algorithms)
+	}
 	if err != nil {
 		return err
 	}
@@ -711,18 +721,24 @@ func (t *handshakeTransport) enterKeyExchange(otherInitPacket []byte) error {
 		}
 	}
 
-	kex, ok := kexAlgoMap[t.algorithms.KeyExchange]
-	if !ok {
-		return fmt.Errorf("ssh: unexpected key exchange algorithm %v", t.algorithms.KeyExchange)
-	}
-
 	var result *kexResult
-	if len(t.hostKeys) > 0 {
-		result, err = t.server(kex, &magics)
+	if isPSK {
+		if isClient {
+			result, err = t.clientPSKRatchet(&magics)
+		} else {
+			result, err = t.serverPSKRatchet(&magics)
+		}
 	} else {
-		result, err = t.client(kex, &magics)
+		kex, ok := kexAlgoMap[t.algorithms.KeyExchange]
+		if !ok {
+			return fmt.Errorf("ssh: unexpected key exchange algorithm %v", t.algorithms.KeyExchange)
+		}
+		if len(t.hostKeys) > 0 {
+			result, err = t.server(kex, &magics)
+		} else {
+			result, err = t.client(kex, &magics)
+		}
 	}
-
 	if err != nil {
 		return err
 	}
@@ -730,6 +746,13 @@ func (t *handshakeTransport) enterKeyExchange(otherInitPacket []byte) error {
 	firstKeyExchange := t.sessionID == nil
 	if firstKeyExchange {
 		t.sessionID = result.H
+		if os.Getenv("SSH_PSK_REKEY") == "1" {
+			psk, err := initPSKRoot(result.K, result.H)
+			if err != nil {
+				return err
+			}
+			t.pskState = psk
+		}
 	}
 	result.SessionID = t.sessionID
 
